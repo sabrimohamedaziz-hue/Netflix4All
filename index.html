@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Netflix4All — Link Generator</title>
+  <meta name="description" content="Netflix4All simple link generator — press generate, wait 5 seconds, get your link.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="/image/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      color: #f2f2f2;
+      background:
+        radial-gradient(ellipse 760px 460px at 50% -10%, rgba(229, 9, 20, 0.20), transparent 65%),
+        #0a0a0a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: min(100%, 480px);
+      text-align: center;
+      background: #121212;
+      border: 1px solid #242424;
+      border-radius: 18px;
+      padding: 36px 28px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .logo { width: 72px; height: 72px; object-fit: contain; margin: 0 auto 10px; display: block; }
+    h1 {
+      margin: 0;
+      font-family: "Bebas Neue", Impact, sans-serif;
+      font-size: 44px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      font-weight: 400;
+    }
+    h1 .n4 { color: #e50914; }
+    .sub {
+      margin: 8px 0 26px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #a89898;
+    }
+    .gen-btn {
+      appearance: none;
+      width: 100%;
+      padding: 18px 24px;
+      border: 0;
+      border-radius: 12px;
+      background: #e50914;
+      color: #fff;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+    .gen-btn:hover:not(:disabled) { background: #f6121d; }
+    .gen-btn:active:not(:disabled) { transform: scale(0.99); }
+    .gen-btn:disabled { opacity: 0.55; cursor: wait; }
+    .hint { margin-top: 12px; font-size: 12px; color: #7d7272; }
+
+    .progress-wrap { display: none; margin-top: 26px; }
+    .progress-wrap.show { display: block; }
+    .count {
+      font-family: "Bebas Neue", Impact, sans-serif;
+      font-size: 64px;
+      line-height: 1;
+      color: #fff;
+    }
+    .count span { color: #e50914; }
+    .wait-text { margin: 6px 0 16px; font-size: 13px; color: #a89898; }
+    .bar { height: 6px; border-radius: 999px; background: #262626; overflow: hidden; }
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #a8070f, #e50914, #ff6b73);
+    }
+
+    .result { display: none; margin-top: 26px; text-align: left; }
+    .result.show { display: block; }
+    .result-title {
+      margin: 0 0 14px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #8ff0a8;
+    }
+    .row {
+      position: relative;
+      border: 1px solid #2e2e2e;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #171717, #0d0d0d);
+      padding: 16px 16px 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      overflow: hidden;
+    }
+    .row::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #ff5964, #e50914, #8f060e);
+    }
+    .row:hover { transform: translateY(-1px); border-color: rgba(229, 9, 20, 0.45); }
+    .row-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffc2c6;
+      margin-bottom: 10px;
+    }
+    .row-label .device-name { display: inline-flex; align-items: center; gap: 7px; }
+    .row-label svg { width: 15px; height: 15px; color: #ff5964; flex: 0 0 auto; }
+    .row-label .exp {
+      color: #8ff0a8;
+      background: rgba(46, 204, 143, 0.12);
+      border: 1px solid rgba(46, 204, 143, 0.32);
+      border-radius: 999px;
+      padding: 3px 9px;
+      letter-spacing: 0;
+      text-transform: none;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap;
+    }
+    .row-label .exp:empty { display: none; }
+    .url {
+      font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #e8e2e2;
+      background: #080808;
+      border: 1px solid #242424;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+      word-break: break-all;
+      max-height: 72px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+    .row-actions { display: flex; gap: 8px; }
+    .act {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: filter 0.15s ease, background 0.15s ease;
+    }
+    .act:hover { filter: brightness(1.08); }
+    .act.open { background: #e50914; color: #fff; box-shadow: 0 8px 20px rgba(229, 9, 20, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+    .act.copy { background: #202020; color: #f0ecec; border-color: #3a3a3a; }
+    .act.copy:hover { background: #2a2a2a; border-color: #4d4d4d; }
+    .act.copy.done { background: rgba(46, 204, 143, 0.14); border-color: rgba(46, 204, 143, 0.45); color: #9df0c6; }
+
+    .msg { display: none; margin-top: 22px; font-size: 13px; line-height: 1.6; color: #ffb3b8; }
+    .msg.show { display: block; }
+    .foot { margin-top: 24px; font-size: 11px; color: #6f6666; }
+    @media (max-width: 420px) {
+      .card { padding: 28px 20px 22px; }
+      h1 { font-size: 38px; }
+      .count { font-size: 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="/image/logo-256.png" alt="Netflix4All logo" onerror="this.style.display='none'">
+    <h1>NETFLIX<span class="n4">4</span>ALL</h1>
+    <p class="sub">Link Generator</p>
+
+    <button class="gen-btn" id="genBtn" type="button">GENERATE LINK</button>
+    <div class="hint">Wait 5 seconds &middot; instant access link</div>
+
+    <div class="progress-wrap" id="progressWrap" aria-live="polite">
+      <div class="count"><span id="countNum">5</span></div>
+      <p class="wait-text">Generating your link, please wait…</p>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+
+    <div class="result" id="result">
+      <p class="result-title">Your link is ready</p>
+      <div class="row">
+        <div class="row-label"><span class="device-name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>Phone / PC</span><span class="exp" id="expPc"></span></div>
+        <div class="row-actions">
+          <a class="act open" id="openPc" href="#" target="_blank" rel="noopener noreferrer">Open link</a>
+          <button class="act copy" id="copyPc" type="button">Copy link</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-label"><span class="device-name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="m8 3 4 3 4-3"/></svg>TV</span><span class="exp" id="expTv"></span></div>
+        <div class="row-actions">
+          <a class="act open" id="openTv" href="#" target="_blank" rel="noopener noreferrer">Open link</a>
+          <button class="act copy" id="copyTv" type="button">Copy link</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="msg" id="msg"></p>
+    <p class="foot">Created by Doxto &middot; Open while logged out of Netflix</p>
+  </main>
+
+  <script>
+    const WAIT_MS = 5000;
+    const el = (id) => document.getElementById(id);
+    const btn = el('genBtn');
+    let links = { pc: '', tv: '' };
+
+    function showMsg(text) {
+      const m = el('msg');
+      m.textContent = text;
+      m.classList.toggle('show', !!text);
+    }
+
+    async function copyText(value, button) {
+      try { await navigator.clipboard.writeText(value); }
+      catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const old = button.textContent;
+      button.textContent = 'Copied!';
+      button.classList.add('done');
+      setTimeout(() => { button.textContent = old; button.classList.remove('done'); }, 1400);
+    }
+
+    el('copyPc').addEventListener('click', (e) => copyText(links.pc, e.currentTarget));
+    el('copyTv').addEventListener('click', (e) => copyText(links.tv, e.currentTarget));
+
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.textContent = 'GENERATING…';
+      showMsg('');
+      el('result').classList.remove('show');
+      const wrap = el('progressWrap');
+      wrap.classList.add('show');
+
+      const started = performance.now();
+      const tick = setInterval(() => {
+        const p = Math.min(1, (performance.now() - started) / WAIT_MS);
+        el('barFill').style.width = (p * 100) + '%';
+        el('countNum').textContent = String(Math.max(1, Math.ceil((1 - p) * WAIT_MS / 1000)));
+      }, 50);
+
+      // Server enforces the same 5s wait; UI waits the full duration before revealing.
+      const req = fetch('/go', { method: 'POST' }).then(async (res) => {
+        const text = await res.text();
+        let d;
+        try { d = JSON.parse(text); } catch (_) { throw new Error(text.slice(0, 200)); }
+        return d;
+      });
+
+      try {
+        const [d] = await Promise.all([req, new Promise((r) => setTimeout(r, WAIT_MS))]);
+        clearInterval(tick);
+        el('barFill').style.width = '100%';
+        el('countNum').textContent = '0';
+
+        if (!d.ok) {
+          if (d.code === 'cooldown') {
+            showMsg('Please wait ' + (d.retry_after || 30) + ' seconds before generating another link.');
+          } else if (d.code === 'daily_limit') {
+            showMsg('Daily limit reached — please come back tomorrow.');
+          } else if (d.code === 'empty') {
+            showMsg('No links available right now — please try again later.');
+          } else {
+            showMsg(d.error || 'Something went wrong. Please try again.');
+          }
+          return;
+        }
+
+        links = { pc: d.login_url, tv: d.tv_url };
+        el('openPc').href = d.login_url;
+        el('openTv').href = d.tv_url;
+        const exp = d.expires ? 'Expires ' + d.expires : '';
+        el('expPc').textContent = exp;
+        el('expTv').textContent = exp;
+        el('result').classList.add('show');
+      } catch (err) {
+        clearInterval(tick);
+        showMsg('Request failed: ' + (err.message || err));
+      } finally {
+        wrap.classList.remove('show');
+        btn.disabled = false;
+        btn.textContent = 'GENERATE LINK';
+      }
+    });
+  </script>
+</body>
+</html>
