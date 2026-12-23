@@ -2,12 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/go.py": {
-      "includeFiles": "{convert.py,main.txt}",
-      "maxDuration": 60
+      "includeFiles": "{main.txt,api/_cookies.py}"
     },
     "api/simple.py": {
-      "includeFiles": "{convert.py,main.txt}",
-      "maxDuration": 60
+      "includeFiles": "{main.txt,api/_cookies.py}"
     }
   }
 }
