@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/go.py": {
+      "includeFiles": "{convert.py,main.txt}",
+      "maxDuration": 60
+    },
+    "api/simple.py": {
+      "includeFiles": "{convert.py,main.txt}",
+      "maxDuration": 60
+    }
+  }
+}

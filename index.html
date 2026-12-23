@@ -280,7 +280,7 @@
       }, 50);
 
       // Server enforces the same 5s wait; UI waits the full duration before revealing.
-      const req = fetch('/go', { method: 'POST' }).then(async (res) => {
+      const req = fetch('api/go', { method: 'POST' }).then(async (res) => {
         const text = await res.text();
         let d;
         try { d = JSON.parse(text); } catch (_) { throw new Error(text.slice(0, 200)); }

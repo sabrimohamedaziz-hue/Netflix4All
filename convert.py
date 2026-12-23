@@ -105,7 +105,7 @@ class TokenError(Exception):
     """Raised when a token cannot be obtained from the supplied cookie."""
 
 
-def fetch_netflix_token(cookie):
+def fetch_netflix_token(cookie, timeout=TIMEOUT):
     netflix_id = cookie_value(cookie, "NetflixId")
     if not netflix_id:
         raise TokenError("missing NetflixId cookie")
@@ -113,7 +113,7 @@ def fetch_netflix_token(cookie):
     headers = dict(NF_HEADERS)
     headers["Cookie"] = "NetflixId=" + netflix_id
     try:
-        response = requests.get(NF_API_URL, params=NF_PARAMS, headers=headers, timeout=TIMEOUT)
+        response = requests.get(NF_API_URL, params=NF_PARAMS, headers=headers, timeout=timeout)
         response.raise_for_status()
         data = response.json()
     except (requests.RequestException, json.JSONDecodeError) as exc:

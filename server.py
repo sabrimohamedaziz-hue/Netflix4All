@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urllib.parse.urlsplit(self.path).path
-        if path != "/go":
+        if not (path.rstrip("/").endswith("/go") or path.rstrip("/").endswith("/api/go")):
             self._send(404, "text/plain; charset=utf-8", b"Not found")
             return
         length = int(self.headers.get("Content-Length", 0) or 0)
